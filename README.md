@@ -50,7 +50,7 @@ but geolocation and clipboard features need http.)
 ## Sample data disclaimers
 
 - The game schedule in `assets/app.js` (`GAMES`) is **sample data**, not the real 2026 schedule.
-- Tent names/hosts are fictional except The Honey-Tiny Tent (Derrick's, used with his knowledge).
+- Tent names/hosts are fictional except The Hotty Toddy Tent (Derrick's, used with his knowledge).
 - Grove coordinates are anchored to OpenStreetMap's Grove location (~34.3653, -89.5339);
   plot-level accuracy comes later with real layout data.
 

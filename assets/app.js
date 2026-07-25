@@ -30,8 +30,8 @@ function nextGame() {
 
 /* ---------------- Seed tents (demo) ---------------- */
 const SEED_TENTS = [
-  ["The Honey-Tiny Tent", "Derrick Freeman", "Jackson, MS", "prime", "100 strong every Saturday. Fried catfish, sweet tea, and the best stories in the Grove.", 34.36625, -89.53660],
-  ["Hotty Toddy HQ", "The Landrum Family", "Oxford, MS", "prime", "Three generations under one canopy since 1989. Chandeliers and all.", 34.36634, -89.53625],
+  ["The Hotty Toddy Tent", "Derrick Freeman", "Jackson, MS", "prime", "100 strong every Saturday. Fried catfish, sweet tea, and the best stories in the Grove.", 34.36625, -89.53660],
+  ["Chandelier Camp", "The Landrum Family", "Oxford, MS", "prime", "Three generations under one canopy since 1989. Chandeliers and all.", 34.36634, -89.53625],
   ["Magnolia & Vine", "Anna Claire Whitfield", "Madison, MS", "featured", "Fresh flowers, monogrammed napkins, and a serious charcuterie table.", 34.36610, -89.53710],
   ["The Tailgate Titans", "Marcus & Deb Colston", "Tupelo, MS", "featured", "Two smokers, one satellite dish, zero strangers. Come hungry.", 34.36600, -89.53640],
   ["Baldwin Tent", "Jenny Baldwin", "Columbus, MS", "featured", "Look for the blue-and-white stripes. Friends of friends always welcome.", 34.36588, -89.53755],
