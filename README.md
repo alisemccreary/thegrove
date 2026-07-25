@@ -49,7 +49,8 @@ but geolocation and clipboard features need http.)
 
 ## Sample data disclaimers
 
-- The game schedule in `assets/app.js` (`GAMES`) is **sample data**, not the real 2026 schedule.
+- The game schedule in `assets/app.js` (`GAMES`) is the real 2026 home slate (7 games,
+  per the official Dec 2025 announcement); kickoff times are TBA and use an 11am CT placeholder.
 - Tent names/hosts are fictional except The Hotty Toddy Tent (Derrick's, used with his knowledge).
 - Grove coordinates are anchored to OpenStreetMap's Grove location (~34.3653, -89.5339);
   plot-level accuracy comes later with real layout data.

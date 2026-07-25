@@ -16,12 +16,15 @@ const LANDMARKS = [
   { name: "Grove Stage", pos: [34.36565, -89.53270], icon: "🎤" },
 ];
 
-/* ---------------- Sample season (demo data) ---------------- */
+/* ---------------- 2026 home schedule (kickoff times TBA — placeholder 11am CT) ---------------- */
 const GAMES = [
-  { id: "g1", label: "vs. Southern Miss", date: "2026-09-05T11:00:00-05:00" },
-  { id: "g2", label: "vs. LSU", date: "2026-09-26T18:00:00-05:00" },
-  { id: "g3", label: "vs. Texas A&M", date: "2026-10-17T14:30:00-05:00" },
-  { id: "g4", label: "vs. Mississippi State (Egg Bowl)", date: "2026-11-26T18:30:00-06:00" },
+  { id: "g1", label: "vs. Charlotte", date: "2026-09-12T11:00:00-05:00" },
+  { id: "g2", label: "vs. LSU", date: "2026-09-19T11:00:00-05:00" },
+  { id: "g3", label: "vs. Missouri", date: "2026-10-17T11:00:00-05:00" },
+  { id: "g4", label: "vs. Auburn", date: "2026-10-31T11:00:00-05:00" },
+  { id: "g5", label: "vs. Georgia", date: "2026-11-07T11:00:00-06:00" },
+  { id: "g6", label: "vs. Wofford", date: "2026-11-21T11:00:00-06:00" },
+  { id: "g7", label: "vs. Mississippi State (Egg Bowl)", date: "2026-11-28T11:00:00-06:00" },
 ];
 function nextGame() {
   const now = Date.now();

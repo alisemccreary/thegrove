@@ -85,7 +85,7 @@
     startCountdown(document.getElementById("countdown"), g.date);
     const when = new Date(g.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     document.getElementById("next-game-line").innerHTML =
-      `Next home game: <strong>${g.label}</strong> — ${when} · Tent setup opens Friday 6:00 PM <span style="opacity:.6">(sample schedule)</span>`;
+      `Next home game: <strong>${g.label}</strong> — ${when} · Tent setup opens Friday 6:00 PM <span style="opacity:.6">(kickoff time TBA)</span>`;
     document.getElementById("featured-grid").innerHTML = allTents()
       .filter((t) => t.tier !== "free").slice(0, 8).map(tentCardHTML).join("");
   </script>
