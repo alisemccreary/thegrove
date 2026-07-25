@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grove Map — TheGrove.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body data-page="map">
+  <main>
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-overlay">
+        <input id="map-search" type="search" placeholder="Search tents on the map…" aria-label="Search tents" />
+        <select id="game-select" aria-label="Select game"></select>
+      </div>
+      <div class="guide-pill" id="guide-pill"></div>
+      <div class="tent-sheet" id="tent-sheet">
+        <button class="close" id="sheet-close" aria-label="Close">✕</button>
+        <h3 id="sheet-name"></h3>
+        <div class="meta" id="sheet-meta"></div>
+        <p class="desc" id="sheet-desc"></p>
+        <div class="row">
+          <button class="btn btn-red btn-sm" id="btn-guide">📍 Take me there</button>
+          <a class="btn btn-navy btn-sm" id="btn-page" href="#">Tent page</a>
+          <a class="btn btn-ghost btn-sm" id="btn-gmaps" href="#" target="_blank" rel="noopener">Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const map = baseMap("map", { zoom: 17 });
+    const markers = {};
+    let selected = null;
+    let guideLine = null;
+    let youMarker = null;
+    let watchId = null;
+
+    const sheet = document.getElementById("tent-sheet");
+    const pill = document.getElementById("guide-pill");
+
+    function openSheet(t) {
+      selected = t;
+      document.getElementById("sheet-name").textContent = t.name;
+      document.getElementById("sheet-meta").textContent = `Hosted by ${t.host} · ${t.hometown}`;
+      document.getElementById("sheet-desc").textContent = t.desc;
+      document.getElementById("btn-page").href = "tent.html?t=" + encodeURIComponent(t.slug);
+      document.getElementById("btn-gmaps").href = gmapsWalkLink(t);
+      sheet.classList.add("open");
+    }
+    function closeSheet() { sheet.classList.remove("open"); }
+    document.getElementById("sheet-close").addEventListener("click", closeSheet);
+
+    allTents().forEach((t) => {
+      const fp = tentFootprint(t).addTo(map);
+      fp.on("click", () => { openSheet(t); map.panTo([t.lat, t.lng]); });
+      fp.bindTooltip(t.name);
+      const m = L.marker([t.lat, t.lng], { icon: tentIcon(t) }).addTo(map);
+      m.on("click", () => { openSheet(t); map.panTo([t.lat, t.lng]); });
+      m.bindTooltip(t.name);
+      markers[t.slug] = m;
+    });
+
+    // Game selector (pins are per-game in the full build; demo shows the upcoming game)
+    const sel = document.getElementById("game-select");
+    sel.innerHTML = GAMES.map((g) => `<option value="${g.id}">${g.label}</option>`).join("");
+    sel.value = nextGame().id;
+
+    // Search
+    document.getElementById("map-search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      allTents().forEach((t) => {
+        const hit = !q || [t.name, t.host, t.hometown].join(" ").toLowerCase().includes(q);
+        const el = markers[t.slug].getElement();
+        if (el) el.style.opacity = hit ? "1" : "0.15";
+      });
+      if (q) {
+        const first = allTents().find((t) => [t.name, t.host, t.hometown].join(" ").toLowerCase().includes(q));
+        if (first) map.panTo([first.lat, first.lng]);
+      }
+    });
+
+    // Take me there — live position + straight-line guide
+    document.getElementById("btn-guide").addEventListener("click", () => {
+      if (!selected) return;
+      if (!navigator.geolocation) {
+        window.open(gmapsWalkLink(selected), "_blank");
+        return;
+      }
+      const target = selected;
+      pill.classList.add("open");
+      pill.innerHTML = "Locating you…";
+      if (watchId) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const you = [pos.coords.latitude, pos.coords.longitude];
+          if (!youMarker) {
+            youMarker = L.marker(you, {
+              icon: L.divIcon({ className: "tent-marker", html: '<div class="pin">🔵</div>', iconSize: [26, 26], iconAnchor: [13, 13] }),
+            }).addTo(map).bindTooltip("You are here");
+          } else youMarker.setLatLng(you);
+          if (guideLine) guideLine.setLatLngs([you, [target.lat, target.lng]]);
+          else guideLine = L.polyline([you, [target.lat, target.lng]], { color: "#b31942", weight: 4, dashArray: "8 8" }).addTo(map);
+          const ft = Math.round(distanceFt(you, [target.lat, target.lng]));
+          const dir = bearingText(you, [target.lat, target.lng]);
+          pill.innerHTML = ft < 60
+            ? `🎉 You've arrived at <strong>${esc(target.name)}</strong>!`
+            : `<strong>${ft.toLocaleString()} ft</strong> ${dir} to ${esc(target.name)}`;
+          map.fitBounds(L.latLngBounds([you, [target.lat, target.lng]]).pad(0.3));
+        },
+        () => {
+          pill.innerHTML = "Location unavailable — opening Google Maps";
+          setTimeout(() => { pill.classList.remove("open"); window.open(gmapsWalkLink(target), "_blank"); }, 1200);
+        },
+        { enableHighAccuracy: true }
+      );
+    });
+
+    // Deep link: map.html?t=slug opens that tent
+    const deepSlug = qs("t");
+    if (deepSlug) {
+      const t = findTent(deepSlug);
+      if (t) { map.setView([t.lat, t.lng], 18); openSheet(t); markers[t.slug].openTooltip(); }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claim Your Tent — TheGrove.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body data-page="claim">
+  <main>
+    <div class="page-head">
+      <h1 id="page-title">Claim Your Tent</h1>
+      <p>Put your tailgate on the map so your people can find you. Free, and it takes about two minutes.</p>
+    </div>
+    <section class="section">
+      <form class="form-card" id="claim-form">
+        <h2>Your tent</h2>
+        <p class="sub">This is what guests see when they search for you.</p>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-name">Tent name</label>
+            <input id="f-name" required placeholder="e.g., The Honey-Tiny Tent" />
+          </div>
+          <div class="field">
+            <label for="f-host">Host name(s)</label>
+            <input id="f-host" required placeholder="e.g., The Freeman Family" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-hometown">Hometown</label>
+            <input id="f-hometown" required placeholder="e.g., Jackson, MS" />
+          </div>
+          <div class="field">
+            <label for="f-email">Your email</label>
+            <input id="f-email" type="email" required placeholder="you@example.com" />
+            <div class="hint">Used to manage your tent. Never shown publicly.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-desc">Tell folks what to expect</label>
+          <textarea id="f-desc" placeholder="The food, the crew, how to spot you…"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Listing tier</label>
+          <div class="tier-options" id="tier-options">
+            <label class="tier-option selected"><input type="radio" name="tier" value="free" checked />
+              <div class="t-name">Free</div><div class="t-price">$0</div>
+              <div class="t-desc">Standard pin + tent page</div></label>
+            <label class="tier-option"><input type="radio" name="tier" value="featured" />
+              <div class="t-name">Featured</div><div class="t-price">Coming soon</div>
+              <div class="t-desc">Homepage placement + top of search</div></label>
+            <label class="tier-option"><input type="radio" name="tier" value="prime" />
+              <div class="t-name">Prime</div><div class="t-price">Coming soon</div>
+              <div class="t-desc">Walk of Champions spotlight + big pin</div></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Drop your pin — tap the map where your tent sits</label>
+          <div class="pin-map" id="pin-map"></div>
+          <div class="pin-status warn" id="pin-status">No pin yet — tap your spot in the Grove.</div>
+        </div>
+
+        <button class="btn btn-red btn-block" type="submit" id="submit-btn">Put my tent on the map</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    let pin = null;
+    let pinMarker = null;
+    const editSlug = qs("edit");
+    const editing = editSlug ? findTent(editSlug) : null;
+
+    const map = baseMap("pin-map", { zoom: 17 });
+    const status = document.getElementById("pin-status");
+    map.on("click", (e) => {
+      pin = [e.latlng.lat, e.latlng.lng];
+      if (pinMarker) pinMarker.setLatLng(pin);
+      else pinMarker = L.marker(pin, { icon: L.divIcon({ className: "tent-marker", html: '<div class="pin">📍</div>', iconSize: [30, 30], iconAnchor: [15, 28] }) }).addTo(map);
+      status.textContent = "Pin placed! Drag the map and tap again to adjust.";
+      status.className = "pin-status ok";
+    });
+
+    // Tier selector highlight
+    document.querySelectorAll(".tier-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        document.querySelectorAll(".tier-option").forEach((o) => o.classList.remove("selected"));
+        opt.classList.add("selected");
+      });
+    });
+
+    // Edit mode: prefill
+    if (editing && !editing.seed) {
+      document.getElementById("page-title").textContent = "Edit Your Tent";
+      document.getElementById("f-name").value = editing.name;
+      document.getElementById("f-host").value = editing.host;
+      document.getElementById("f-hometown").value = editing.hometown;
+      document.getElementById("f-desc").value = editing.desc;
+      const u = currentUser();
+      if (u) document.getElementById("f-email").value = u.email;
+      document.querySelector(`input[name="tier"][value="${editing.tier}"]`).checked = true;
+      document.querySelectorAll(".tier-option").forEach((o) => o.classList.toggle("selected", o.querySelector("input").checked));
+      pin = [editing.lat, editing.lng];
+      pinMarker = L.marker(pin, { icon: L.divIcon({ className: "tent-marker", html: '<div class="pin">📍</div>', iconSize: [30, 30], iconAnchor: [15, 28] }) }).addTo(map);
+      map.setView(pin, 18);
+      status.textContent = "Current pin shown — tap the map to move it.";
+      status.className = "pin-status ok";
+      document.getElementById("submit-btn").textContent = "Save changes";
+    }
+
+    document.getElementById("claim-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!pin) {
+        status.textContent = "Please tap the map to drop your pin before saving.";
+        status.className = "pin-status warn";
+        status.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const name = document.getElementById("f-name").value.trim();
+      const email = document.getElementById("f-email").value.trim().toLowerCase();
+      const slug = editing && !editing.seed ? editing.slug : slugify(name) + "-" + Math.random().toString(36).slice(2, 6);
+      saveUser({ email, name: document.getElementById("f-host").value.trim() });
+      upsertTent({
+        id: editing && !editing.seed ? editing.id : "local-" + Date.now(),
+        slug, name,
+        host: document.getElementById("f-host").value.trim(),
+        hometown: document.getElementById("f-hometown").value.trim(),
+        desc: document.getElementById("f-desc").value.trim() || "Come say hello on game day!",
+        tier: document.querySelector('input[name="tier"]:checked').value,
+        lat: pin[0], lng: pin[1],
+        ownerEmail: email,
+      });
+      location.href = "tent.html?t=" + encodeURIComponent(slug);
+    });
+  </script>
+</body>
+</html>

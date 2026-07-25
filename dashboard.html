@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Tent — TheGrove.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body data-page="dashboard">
+  <main>
+    <div class="page-head">
+      <h1>My Tent</h1>
+      <p>Manage your tents, move your pins, and share your links.</p>
+    </div>
+    <section class="section" id="content"></section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const root = document.getElementById("content");
+    const mine = localTents();
+    if (!mine.length) {
+      root.innerHTML = `
+        <div class="form-card" style="text-align:center">
+          <h2>No tents yet</h2>
+          <p class="sub">Claim your tent and it'll show up here for easy editing each game week.</p>
+          <a class="btn btn-red" href="claim.html">Claim Your Tent</a>
+        </div>`;
+    } else {
+      root.innerHTML = `
+        <div class="card-grid">
+          ${mine.map((t) => `
+            <article class="tent-card">
+              <div class="swatch ${t.tier === "prime" ? "prime" : ""}"><span class="flag">⛺</span></div>
+              <div class="body">
+                <h3>${esc(t.name)}</h3>
+                <div class="meta">${esc(t.hometown)} · ${tierBadge(t)}</div>
+                <p class="desc">${esc(t.desc)}</p>
+                <div class="foot" style="gap:8px;flex-wrap:wrap">
+                  <a class="btn btn-navy btn-sm" href="tent.html?t=${encodeURIComponent(t.slug)}">View</a>
+                  <a class="btn btn-ghost btn-sm" href="claim.html?edit=${encodeURIComponent(t.slug)}">Edit / Move pin</a>
+                  <button class="btn btn-sm" style="background:var(--cream-dark);color:var(--red)" data-del="${esc(t.slug)}">Remove</button>
+                </div>
+              </div>
+            </article>`).join("")}
+        </div>`;
+      root.querySelectorAll("[data-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          if (confirm("Remove this tent from the map?")) { deleteTent(b.dataset.del); location.reload(); }
+        })
+      );
+    }
+  </script>
+</body>
+</html>

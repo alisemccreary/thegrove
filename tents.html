@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tent Directory — TheGrove.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body data-page="tents">
+  <main>
+    <div class="page-head">
+      <h1>Tent Directory</h1>
+      <p>Every registered tent in the Grove. Search by tent name, host, or hometown — then walk right to it.</p>
+    </div>
+    <section class="section">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Search tents, hosts, hometowns…" aria-label="Search" />
+        <select id="tier" aria-label="Filter by tier">
+          <option value="">All tiers</option>
+          <option value="prime">Prime</option>
+          <option value="featured">Featured</option>
+          <option value="free">Free</option>
+        </select>
+      </div>
+      <div class="result-count" id="count"></div>
+      <div class="card-grid" id="grid"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const input = document.getElementById("q");
+    const tierSel = document.getElementById("tier");
+    input.value = qs("q") || "";
+
+    function render() {
+      const q = input.value.trim().toLowerCase();
+      const tier = tierSel.value;
+      const order = { prime: 0, featured: 1, free: 2 };
+      const list = allTents()
+        .filter((t) => (!tier || t.tier === tier))
+        .filter((t) => !q || [t.name, t.host, t.hometown, t.desc].join(" ").toLowerCase().includes(q))
+        .sort((a, b) => order[a.tier || "free"] - order[b.tier || "free"] || a.name.localeCompare(b.name));
+      document.getElementById("count").textContent =
+        list.length + " tent" + (list.length === 1 ? "" : "s") + (q ? ` matching “${input.value.trim()}”` : " registered");
+      document.getElementById("grid").innerHTML =
+        list.map(tentCardHTML).join("") ||
+        `<p style="color:var(--muted)">No tents match — <a href="claim.html">claim yours</a> and be the first.</p>`;
+    }
+    input.addEventListener("input", render);
+    tierSel.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

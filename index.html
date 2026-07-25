@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TheGrove.com — Find Any Tent in the Grove</title>
+  <meta name="description" content="The interactive tent map for tailgating in the Grove at Oxford. Claim your tent, share your pin, and let your guests walk right to you." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body data-page="home">
+  <main>
+    <section class="hero">
+      <div class="inner">
+        <span class="eyebrow">Game Day in Oxford, Mississippi</span>
+        <h1>Thousands of tents.<br /><em>Find the one looking for you.</em></h1>
+        <p class="lede">
+          The Grove fills with tents overnight and there's no map of who's where — until now.
+          Search a tent, get a pin, and walk straight to your people.
+        </p>
+        <form class="hero-search" action="tents.html" method="get">
+          <input type="search" name="q" placeholder="Search a tent, host, or hometown…" aria-label="Search tents" />
+          <button type="submit">Find</button>
+        </form>
+        <div class="actions">
+          <a class="btn btn-red" href="map.html">Open the Grove Map</a>
+          <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.6)" href="claim.html">Claim Your Tent — Free</a>
+        </div>
+        <div class="countdown" id="countdown"></div>
+        <p class="next-game-line" id="next-game-line"></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="kicker">Prime Real Estate</span>
+        <h2>Featured Tents This Week</h2>
+        <p>Tents along the Walk of Champions and around the Grove that want you to stop by.</p>
+      </div>
+      <div class="card-grid" id="featured-grid"></div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="section-head">
+        <span class="kicker">How It Works</span>
+        <h2>Your tent, on the map, in two minutes</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Claim your tent</h3><p>Create your free tent page with your name, hometown, and what makes your tailgate yours.</p></div>
+        <div class="step"><div class="n">2</div><h3>Drop your pin</h3><p>Tap the map where your tent sits this week. Spots change? Move your pin in seconds.</p></div>
+        <div class="step"><div class="n">3</div><h3>Share the link</h3><p>Text your tent link or QR code. Guests from Tupelo to Texas walk right to you.</p></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="scholarship-banner">
+        <div>
+          <h2>Every tent helps send a student to college.</h2>
+          <p>A share of everything TheGrove.com earns goes into a scholarship fund for Mississippi students. Tailgate well, do good.</p>
+        </div>
+        <a class="btn" href="scholarship.html">About the Fund</a>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="section-head">
+        <span class="kicker">Partners</span>
+        <h2>Local Sponsor Spots</h2>
+        <p>Reach 100,000 fans on game day. Sponsor placements open for the upcoming season.</p>
+      </div>
+      <div class="sponsor-strip">
+        <div class="sponsor-slot"><strong>Your Restaurant Here</strong>Square catering &amp; game-day specials</div>
+        <div class="sponsor-slot"><strong>Your Tent Service Here</strong>Setup &amp; teardown packages</div>
+        <div class="sponsor-slot"><strong>Your Boutique Here</strong>Game-day outfits &amp; gifts</div>
+        <div class="sponsor-slot"><strong>Your Brand Here</strong>Become a founding sponsor</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const g = nextGame();
+    startCountdown(document.getElementById("countdown"), g.date);
+    const when = new Date(g.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    document.getElementById("next-game-line").innerHTML =
+      `Next home game: <strong>${g.label}</strong> — ${when} · Tent setup opens Friday 6:00 PM <span style="opacity:.6">(sample schedule)</span>`;
+    document.getElementById("featured-grid").innerHTML = allTents()
+      .filter((t) => t.tier !== "free").slice(0, 8).map(tentCardHTML).join("");
+  </script>
+</body>
+</html>
