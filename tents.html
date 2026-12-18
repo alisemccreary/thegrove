@@ -6,6 +6,13 @@
   <title>Tent Directory — TheGrove.com</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0e2244" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Grove" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
 </head>
 <body data-page="tents">
   <main>
@@ -29,6 +36,7 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
     const input = document.getElementById("q");
@@ -51,6 +59,7 @@
     }
     input.addEventListener("input", render);
     tierSel.addEventListener("change", render);
+    window.addEventListener("grove:tents", render);
     render();
   </script>
 </body>

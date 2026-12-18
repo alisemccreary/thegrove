@@ -312,3 +312,18 @@ body.has-bottom-nav .map-wrap { height: calc(100vh - 60px - 58px); height: calc(
   body.has-bottom-nav { padding-bottom: 58px; }
   .nav-links a:not(.cta) { display: none; }
 }
+
+
+/* ---- offline / sync status pill ---- */
+.net-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: 72px; z-index: 1200;
+  background: #0e2244; color: #fff; font-size: .85rem; padding: 8px 14px; border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: min(92vw, 520px); text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s; }
+.net-pill.show { opacity: 1; pointer-events: auto; }
+body:not(.has-bottom-nav) .net-pill { bottom: 16px; }
+
+/* ---- consent ---- */
+.consent-row { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.45; cursor: pointer; }
+.consent-row input { margin-top: 4px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #b31942; }
+.offline-hint { text-align: center; margin-top: 10px; }
+#btn-offline { margin-left: 8px; }

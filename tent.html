@@ -7,6 +7,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0e2244" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Grove" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
 </head>
 <body data-page="tent">
   <main>
@@ -15,6 +22,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
     const t = findTent(qs("t"));
@@ -24,6 +32,7 @@
         <h1>Tent not found</h1>
         <p class="meta">That pin may have moved. Try the <a href="tents.html">directory</a> or <a href="claim.html">claim this tent</a>.</p>
       </div>`;
+      window.addEventListener("grove:tents", () => { if (findTent(qs("t"))) location.reload(); }, { once: true });
     } else {
       document.title = t.name + " — TheGrove.com";
       const shareUrl = location.origin + location.pathname.replace(/tent\.html$/, "tent.html") + "?t=" + encodeURIComponent(t.slug);

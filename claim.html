@@ -7,6 +7,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0e2244" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Grove" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
 </head>
 <body data-page="claim">
   <main>
@@ -65,12 +72,22 @@
           <div class="pin-status warn" id="pin-status">No pin yet — tap your spot in the Grove.</div>
         </div>
 
+        <div class="field consent">
+          <label class="consent-row" for="f-consent">
+            <input type="checkbox" id="f-consent" required />
+            <span>I agree that my <strong>tent name, host name, hometown, description and pin</strong> will be shown publicly on TheGrove.com.
+            My email stays private. I can edit or remove my tent at any time.</span>
+          </label>
+        </div>
+        <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
         <button class="btn btn-red btn-block" type="submit" id="submit-btn">Put my tent on the map</button>
+        <p class="hint offline-hint">No signal? No problem — your tent saves on this phone and posts the moment you're back online.</p>
       </form>
     </section>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
     let pin = null;
@@ -113,6 +130,7 @@
       status.textContent = "Current pin shown — tap the map to move it.";
       status.className = "pin-status ok";
       document.getElementById("submit-btn").textContent = "Save changes";
+      document.getElementById("f-consent").checked = true;
     }
 
     document.getElementById("claim-form").addEventListener("submit", (e) => {
@@ -122,6 +140,10 @@
         status.className = "pin-status warn";
         status.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
+      }
+      if (document.getElementById("f-website").value) return; // honeypot
+      if (!document.getElementById("f-consent").checked) {
+        document.getElementById("f-consent").focus(); return;
       }
       const name = document.getElementById("f-name").value.trim();
       const email = document.getElementById("f-email").value.trim().toLowerCase();
@@ -136,6 +158,7 @@
         tier: document.querySelector('input[name="tier"]:checked').value,
         lat: pin[0], lng: pin[1],
         ownerEmail: email,
+        consented: true,
       });
       location.href = "tent.html?t=" + encodeURIComponent(slug);
     });

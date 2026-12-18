@@ -29,12 +29,40 @@ but geolocation and clipboard features need http.)
 | `scholarship.html` | The scholarship fund story + goal meter |
 | `about.html` | The vision/pitch page (Neshoba County Fair analogy, stats) |
 
-## How data works in the demo
+## How data works
 
-- 30 seed tents live in `assets/app.js` (`SEED_TENTS`).
-- Tents claimed through the site are stored in the visitor's browser `localStorage` —
-  perfect for demoing the full flow, but each browser only sees its own claimed tents.
-- The production build replaces this with a real backend (see roadmap).
+- 30 seed tents live in `assets/app.js` (`SEED_TENTS`) — demo content until real claims outnumber them.
+- **Live claims go to Supabase** once `assets/config.js` has the project URL + anon key.
+  Until then the site runs in demo mode and claims stay in the visitor's browser.
+- Every page renders instantly from a local cache of the live list, then refreshes in the
+  background and re-renders (`grove:tents` event). Claims made with no signal wait in an
+  outbox and post automatically when the connection returns.
+- Each claim hands back an **edit token** that lives on the claimer's device — that's how
+  "My Tent" edits and removals work without accounts or passwords.
+
+### Supabase setup (one time, ~10 minutes)
+
+1. supabase.com → New project → name it `thegrove`.
+2. SQL Editor → paste `supabase/schema.sql` → Run. Creates the `tents` table, the
+   public `tents_public` view (no emails, no tokens), and three functions
+   (`claim_tent`, `update_tent`, `delete_tent`).
+3. Settings → API → copy **Project URL** and **anon public** key into `assets/config.js`.
+4. Commit + push. Claims now persist and appear for everyone.
+5. To see claims: Supabase → Table Editor → `tents`. Export CSV any time.
+
+## Works without a signal (PWA)
+
+The Grove has no wifi and 60,000 people share the cell towers on game day, so the site is a
+progressive web app:
+
+- `sw.js` precaches every page, the CSS/JS, Leaflet, and the QR library on first visit.
+- Aerial map tiles for the Grove + Circle (zoom 16–19, ~100 tiles) are prefetched silently
+  on first visit and can be re-saved from the **💾 Save for game day** button on the map.
+- Offline, the map, search, tent pages and QR codes all work; claims queue and sync later.
+- "Add to Home Screen" on iPhone/Android installs it as an app (icons in `assets/icons/`).
+
+Bump `APP_VERSION` in `assets/config.js` and `VERSION` in `sw.js` together when shipping
+changes so installed copies refresh their cache.
 
 ## Overhead / drone view
 

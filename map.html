@@ -7,6 +7,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0e2244" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Grove" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
 </head>
 <body data-page="map">
   <main>
@@ -15,6 +22,7 @@
       <div class="map-overlay">
         <input id="map-search" type="search" placeholder="Search tents on the map…" aria-label="Search tents" />
         <select id="game-select" aria-label="Select game"></select>
+      <button type="button" class="btn btn-navy btn-sm" id="btn-offline" title="Save the Grove map on this phone for game day">💾 Save for game day</button>
       </div>
       <div class="guide-pill" id="guide-pill"></div>
       <div class="tent-sheet" id="tent-sheet">
@@ -32,6 +40,7 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
     const map = baseMap("map", { zoom: 17 });
@@ -56,19 +65,29 @@
     function closeSheet() { sheet.classList.remove("open"); }
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
 
-    allTents().forEach((t) => {
-      const fp = tentFootprint(t).addTo(map);
-      fp.on("click", () => { openSheet(t); map.panTo([t.lat, t.lng]); });
-      fp.bindTooltip(t.name);
-      const m = L.marker([t.lat, t.lng], { icon: tentIcon(t) }).addTo(map);
-      m.on("click", () => { openSheet(t); map.panTo([t.lat, t.lng]); });
-      m.bindTooltip(t.name);
-      markers[t.slug] = m;
-    });
+    const tentLayer = L.layerGroup().addTo(map);
+    function drawTents() {
+      tentLayer.clearLayers();
+      for (const k in markers) delete markers[k];
+      allTents().forEach((t) => {
+        const fp = tentFootprint(t).addTo(tentLayer);
+        fp.on("click", () => { openSheet(t); map.panTo([t.lat, t.lng]); });
+        fp.bindTooltip(t.name);
+        const m = L.marker([t.lat, t.lng], { icon: tentIcon(t) }).addTo(tentLayer);
+        m.on("click", () => { openSheet(t); map.panTo([t.lat, t.lng]); });
+        m.bindTooltip(t.name);
+        markers[t.slug] = m;
+      });
+    }
+    drawTents();
+    window.addEventListener("grove:tents", drawTents);
 
     // Game selector (pins are per-game in the full build; demo shows the upcoming game)
     const sel = document.getElementById("game-select");
-    sel.innerHTML = GAMES.map((g) => `<option value="${g.id}">${g.label}</option>`).join("");
+    sel.innerHTML = GAMES.map((g) => {
+      const d = gameStart(g).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+      return `<option value="${g.id}">${d} · ${g.label}${g.result ? " · " + g.result : ""}</option>`;
+    }).join("");
     sel.value = nextGame().id;
 
     // Search
@@ -76,7 +95,7 @@
       const q = e.target.value.trim().toLowerCase();
       allTents().forEach((t) => {
         const hit = !q || [t.name, t.host, t.hometown].join(" ").toLowerCase().includes(q);
-        const el = markers[t.slug].getElement();
+        const el = markers[t.slug]?.getElement();
         if (el) el.style.opacity = hit ? "1" : "0.15";
       });
       if (q) {
@@ -119,6 +138,17 @@
         },
         { enableHighAccuracy: true }
       );
+    });
+
+    // Save the Grove's map tiles on this device so the map works with no signal
+    const offBtn = document.getElementById("btn-offline");
+    const savedInfo = lsGet("grove_offline_saved", null);
+    if (savedInfo) offBtn.textContent = "✅ Saved for game day";
+    offBtn.addEventListener("click", async () => {
+      offBtn.disabled = true; offBtn.textContent = "Saving…";
+      const r = await saveGroveOffline((p) => { offBtn.textContent = `Saving… ${Math.round((p.done / p.total) * 100)}%`; });
+      offBtn.textContent = r.skipped ? "Connect to save" : "✅ Saved for game day";
+      offBtn.disabled = false;
     });
 
     // Deep link: map.html?t=slug opens that tent

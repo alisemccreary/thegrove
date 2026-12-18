@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TheGrove.com — Find Any Tent in the Grove</title>
+  <title>OleMissGrove.com — Find Any Tent in the Grove</title>
   <meta name="description" content="The interactive tent map for tailgating in the Grove at Oxford. Claim your tent, share your pin, and let your guests walk right to you." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0e2244" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Grove" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
 </head>
 <body data-page="home">
   <main>
     <section class="hero">
       <div class="inner">
         <span class="eyebrow">Game Day in Oxford, Mississippi</span>
-        <h1>Thousands of tents.<br /><em>Find the one looking for you.</em></h1>
+        <h1>2026 home season wrapped.<br /><em>See you in the Grove in 2027.</em></h1>
         <p class="lede">
-          The Grove fills with tents overnight and there's no map of who's where — until now.
-          Search a tent, get a pin, and walk straight to your people.
+          The Rebels close the season vs. USC in the Las Vegas Bowl on Thursday, December 31
+          at 2:45 p.m. CT on ESPN. Claim your tent now so your people can find you next fall.
         </p>
         <form class="hero-search" action="tents.html" method="get">
           <input type="search" name="q" placeholder="Search a tent, host, or hometown…" aria-label="Search tents" />
@@ -27,15 +34,16 @@
           <a class="btn btn-red" href="map.html">Open the Grove Map</a>
           <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.6)" href="claim.html">Claim Your Tent — Free</a>
         </div>
-        <div class="countdown" id="countdown"></div>
-        <p class="next-game-line" id="next-game-line"></p>
+        <!-- Offseason: countdown hidden until the 2027 home opener is confirmed -->
+        <div class="countdown" id="countdown" hidden></div>
+        <p class="next-game-line" id="next-game-line" hidden></p>
       </div>
     </section>
 
     <section class="section">
       <div class="section-head">
         <span class="kicker">Prime Real Estate</span>
-        <h2>Featured Tents This Week</h2>
+        <h2>Tents to watch for in 2027</h2>
         <p>Tents along the Walk of Champions and around the Grove that want you to stop by.</p>
       </div>
       <div class="card-grid" id="featured-grid"></div>
@@ -57,7 +65,7 @@
       <div class="scholarship-banner">
         <div>
           <h2>Every tent helps send a student to college.</h2>
-          <p>A share of everything TheGrove.com earns goes into a scholarship fund for Mississippi students. Tailgate well, do good.</p>
+          <p>A share of everything OleMissGrove.com earns goes into a scholarship fund for Mississippi students. Tailgate well, do good.</p>
         </div>
         <a class="btn" href="scholarship.html">About the Fund</a>
       </div>
@@ -79,15 +87,18 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
-    const g = nextGame();
-    startCountdown(document.getElementById("countdown"), g.date);
-    const when = new Date(g.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-    document.getElementById("next-game-line").innerHTML =
-      `Next home game: <strong>${g.label}</strong> — ${when} · Tent setup opens Friday 6:00 PM <span style="opacity:.6">(kickoff time TBA)</span>`;
-    document.getElementById("featured-grid").innerHTML = allTents()
-      .filter((t) => t.tier !== "free").slice(0, 8).map(tentCardHTML).join("");
+    /* Offseason: countdown and next-game line hidden until the 2027 home
+       opener is confirmed. Re-enable by removing the `hidden` attributes
+       above and restoring this block once the 2027 schedule is in app.js. */
+    function drawFeatured() {
+      document.getElementById("featured-grid").innerHTML = allTents()
+        .filter((t) => t.tier !== "free").slice(0, 8).map(tentCardHTML).join("");
+    }
+    window.addEventListener("grove:tents", drawFeatured);
+    drawFeatured();
   </script>
 </body>
 </html>
