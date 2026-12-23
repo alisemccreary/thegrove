@@ -43,20 +43,23 @@ const LANDMARKS = [
   { name: "Vaught-Hemingway Stadium", pos: [34.36197, -89.53438], icon: "🏟️" },
 ];
 
-/* ---------------- 2026 home schedule ----------------
-   Source: Ole Miss Athletics 2026 schedule (via en.wikipedia.org/wiki/2026_Ole_Miss_Rebels_football_team), checked 2026-09-23.
-   kickoff: null = not yet announced by the SEC (announced ~6–12 days out). Offsets: CDT −05:00 through Oct 31, CST −06:00 from Nov 1. */
+/* ---------------- Home schedule ----------------
+   Source: Ole Miss Athletics, olemisssports.com, checked 2026-12-23.
+   kickoff: null = not yet announced by the SEC (usually 6-12 days out). */
+/* 2027 home schedule, released by the SEC Dec 16, 2026. Kickoff times and TV are TBA. */
 const GAMES = [
-  { id: "g1", label: "vs. Charlotte",                      date: "2026-09-12", kickoff: "2026-09-12T18:45:00-05:00", tv: "ESPN2", result: "W 41–9" },
-  { id: "g2", label: "vs. LSU (Magnolia Bowl)",            date: "2026-09-19", kickoff: "2026-09-19T18:30:00-05:00", tv: "ABC",   result: "W 32–24" },
-  { id: "g3", label: "vs. Missouri",                       date: "2026-10-17", kickoff: null },
-  { id: "g4", label: "vs. Auburn",                         date: "2026-10-31", kickoff: null },
-  { id: "g5", label: "vs. Georgia",                        date: "2026-11-07", kickoff: null },
-  { id: "g6", label: "vs. Wofford",                        date: "2026-11-21", kickoff: "2026-11-21T11:00:00-06:00", tv: "SECN+" },
-  { id: "g7", label: "vs. Mississippi State (Egg Bowl)",   date: "2026-11-27", kickoff: "2026-11-27T11:00:00-06:00", tv: "ABC" },
+  { id: "g1", label: "vs. Eastern Illinois",  date: "2027-08-28", kickoff: null },
+  { id: "g2", label: "vs. Charlotte",         date: "2027-09-04", kickoff: null },
+  { id: "g3", label: "vs. Kentucky",          date: "2027-09-11", kickoff: null },
+  { id: "g4", label: "vs. Oregon State",      date: "2027-09-18", kickoff: null },
+  { id: "g5", label: "vs. South Carolina",    date: "2027-10-16", kickoff: null },
+  { id: "g6", label: "vs. Alabama",           date: "2027-10-30", kickoff: null },
+  { id: "g7", label: "vs. Oklahoma",          date: "2027-11-20", kickoff: null },
 ];
-function gameStart(g) { return new Date(g.kickoff || (g.date + (g.date >= "2026-11-01" ? "T11:00:00-06:00" : "T11:00:00-05:00"))); }
-function gameEnd(g)   { return new Date(g.date + (g.date >= "2026-11-01" ? "T23:59:59-06:00" : "T23:59:59-05:00")); }
+const DST_END = "2027-11-07"; // Central time switches from -05:00 to -06:00
+function ctOffset(date) { return date >= DST_END ? "-06:00" : "-05:00"; }
+function gameStart(g) { return new Date(g.kickoff || (g.date + "T11:00:00" + ctOffset(g.date))); }
+function gameEnd(g)   { return new Date(g.date + "T23:59:59" + ctOffset(g.date)); }
 function kickoffText(g) {
   return g.kickoff
     ? gameStart(g).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) + " CT" + (g.tv ? " · " + g.tv : "")
@@ -156,7 +159,7 @@ function renderChrome() {
   header.innerHTML = `
     <div class="inner">
       <a class="brand" href="index.html">
-        <span class="mark">The <em>Grove</em></span><span class="dot-com">.com</span>
+        <span class="mark">OleMiss<em>Grove</em></span><span class="dot-com">.com</span>
       </a>
       <nav class="nav-links">
         <a href="map.html" ${PAGE === "map" ? 'class="active"' : ""}>Map</a>
@@ -186,7 +189,7 @@ function renderChrome() {
     footer.innerHTML = `
       <div class="inner">
         <div>
-          <div class="brand-line">The <em>Grove</em>.com</div>
+          <div class="brand-line">OleMiss<em>Grove</em>.com</div>
           <p style="max-width:300px;font-size:.9rem;">Find any tailgate tent in the Grove at Oxford — and walk right to it.</p>
         </div>
         <div class="cols">
@@ -201,7 +204,7 @@ function renderChrome() {
         </div>
       </div>
       <div class="disclaimer">
-        TheGrove.com is an independent fan-built service and is not affiliated with, endorsed by, or sponsored by the
+        OleMissGrove.com is an independent fan-built service and is not affiliated with, endorsed by, or sponsored by the
         University of Mississippi. Sample tents are shown until real claims come in. Schedule per Ole Miss Athletics; kickoff times appear as the SEC announces them. Map outlines &amp; paths &copy; OpenStreetMap contributors.
       </div>`;
     document.body.appendChild(footer);

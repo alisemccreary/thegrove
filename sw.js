@@ -1,8 +1,8 @@
-/* TheGrove.com service worker — makes the site work in the Grove with no signal.
+/* OleMissGrove.com service worker — makes the site work in the Grove with no signal.
    - App shell: precached on install, refreshed in the background.
    - Map tiles: cache-first, capped. The Grove's tiles are prefetched by app.js.
    - Supabase API: never cached (always live), queued by app.js when offline. */
-const VERSION = "2026.09.24";
+const VERSION = "2026.12.23";
 const SHELL = "grove-shell-" + VERSION;
 const TILES = "grove-tiles-v1";
 const RUNTIME = "grove-runtime-v1";

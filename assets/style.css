@@ -327,3 +327,15 @@ body:not(.has-bottom-nav) .net-pill { bottom: 16px; }
 .consent-row input { margin-top: 4px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #b31942; }
 .offline-hint { text-align: center; margin-top: 10px; }
 #btn-offline { margin-left: 8px; }
+
+/* 2027 home schedule (home page) */
+.schedule-list { max-width: 720px; margin: 0 auto; display: grid; gap: .5rem; }
+.schedule-row { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: .75rem; align-items: center;
+  background: #fff; border-radius: 12px; padding: .8rem 1rem; box-shadow: 0 1px 3px rgba(14,34,68,.08); }
+.sched-date { font-weight: 700; color: var(--navy, #0e2244); }
+.sched-opp { font-weight: 600; }
+.sched-time { font-size: .85rem; opacity: .7; white-space: nowrap; }
+@media (max-width: 480px) {
+  .schedule-row { grid-template-columns: 1fr auto; }
+  .sched-time { grid-column: 1 / -1; }
+}

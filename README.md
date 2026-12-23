@@ -1,4 +1,4 @@
-# TheGrove.com — Demo Build
+# OleMissGrove.com — Demo Build
 
 Interactive tent-finder for tailgating in the Grove at Oxford. Mobile-first, dependency-free
 static site (plain HTML/CSS/JS + Leaflet from CDN) — no Node or build step required.

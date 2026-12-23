@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tent — TheGrove.com</title>
+  <title>Tent — OleMissGrove.com</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="assets/style.css" />
@@ -34,7 +34,7 @@
       </div>`;
       window.addEventListener("grove:tents", () => { if (findTent(qs("t"))) location.reload(); }, { once: true });
     } else {
-      document.title = t.name + " — TheGrove.com";
+      document.title = t.name + " — OleMissGrove.com";
       const shareUrl = location.origin + location.pathname.replace(/tent\.html$/, "tent.html") + "?t=" + encodeURIComponent(t.slug);
       root.innerHTML = `
         <div class="layout">

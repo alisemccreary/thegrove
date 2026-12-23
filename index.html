@@ -34,19 +34,28 @@
           <a class="btn btn-red" href="map.html">Open the Grove Map</a>
           <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.6)" href="claim.html">Claim Your Tent — Free</a>
         </div>
-        <!-- Offseason: countdown hidden until the 2027 home opener is confirmed -->
-        <div class="countdown" id="countdown" hidden></div>
-        <p class="next-game-line" id="next-game-line" hidden></p>
+        <p class="next-game-line" style="margin-bottom:.4rem;opacity:.85">Countdown to the 2027 home opener</p>
+        <div class="countdown" id="countdown"></div>
+        <p class="next-game-line" id="next-game-line"></p>
       </div>
     </section>
 
     <section class="section">
       <div class="section-head">
         <span class="kicker">Prime Real Estate</span>
-        <h2>Tents to watch for in 2027</h2>
+        <h2>Look out for these tents in 2027</h2>
         <p>Tents along the Walk of Champions and around the Grove that want you to stop by.</p>
       </div>
       <div class="card-grid" id="featured-grid"></div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="section-head">
+        <span class="kicker">2027 Home Schedule</span>
+        <h2>Seven Saturdays in the Grove</h2>
+        <p>All home games at Vaught-Hemingway Stadium. Kickoff times and TV are announced by the SEC closer to each game.</p>
+      </div>
+      <div class="schedule-list" id="schedule-list"></div>
     </section>
 
     <section class="section" style="padding-top:0">
@@ -90,9 +99,14 @@
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
-    /* Offseason: countdown and next-game line hidden until the 2027 home
-       opener is confirmed. Re-enable by removing the `hidden` attributes
-       above and restoring this block once the 2027 schedule is in app.js. */
+    const g = nextGame();
+    startCountdown(document.getElementById("countdown"), gameStart(g).toISOString());
+    const fmt = (x, o) => gameStart(x).toLocaleDateString("en-US", Object.assign({ timeZone: "America/Chicago" }, o));
+    document.getElementById("next-game-line").innerHTML =
+      `Home opener: <strong>${g.label}</strong> on ${fmt(g, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · <span style="opacity:.75">${kickoffText(g)}</span>`;
+    document.getElementById("schedule-list").innerHTML = GAMES.map((x) =>
+      `<div class="schedule-row"><span class="sched-date">${fmt(x, { weekday: "short", month: "short", day: "numeric" })}</span><span class="sched-opp">${x.label}</span><span class="sched-time">${kickoffText(x)}</span></div>`
+    ).join("");
     function drawFeatured() {
       document.getElementById("featured-grid").innerHTML = allTents()
         .filter((t) => t.tier !== "free").slice(0, 8).map(tentCardHTML).join("");
